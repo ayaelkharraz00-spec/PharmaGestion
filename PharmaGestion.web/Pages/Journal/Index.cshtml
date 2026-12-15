@@ -1,0 +1,99 @@
+﻿@page
+@model PharmaGestion.web.Pages.Journal.IndexModel
+@{
+    ViewData["Title"] = "Journal des Actions & Traçabilité";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Journal des Actions & Traçabilité</h2>
+        <span class="badge bg-dark">@Model.Entrees.Count entrée(s)</span>
+    </div>
+
+    <form method="get" class="card card-body bg-light mb-4 shadow-sm">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Utilisateur</label>
+                <select name="UtilisateurId" class="form-select">
+                    <option value="">-- Tous les utilisateurs --</option>
+                    @foreach (var u in Model.Utilisateurs)
+                    {
+                        <option value="@u.Id" selected="@(Model.UtilisateurId == u.Id)">@u.Nom (@u.Role)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Type d'action</label>
+                <select name="TypeAction" class="form-select">
+                    <option value="">-- Tous --</option>
+                    @foreach (var type in Model.TypesActions)
+                    {
+                        <option value="@type" selected="@(Model.TypeAction == type)">@type</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Du</label>
+                <input type="date" name="DateDebut" value="@Model.DateDebut?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Au</label>
+                <input type="date" name="DateFin" value="@Model.DateFin?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Recherche détail</label>
+                <input type="text" name="MotCle" value="@Model.MotCle" class="form-control" placeholder="Ex: Vente #1, LOT-DOL-A..." />
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-primary px-4">Filtrer</button>
+                <a asp-page="/Journal/Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Entrees.Any())
+    {
+        <div class="alert alert-info">Aucune action enregistrée pour ces critères.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date & Heure</th>
+                        <th>Utilisateur</th>
+                        <th>Rôle</th>
+                        <th>Type d'Action</th>
+                        <th>Détail de l'Opération</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entrees)
+                    {
+                        string badgeClass = entry.TypeAction switch
+                        {
+                            "Vente" => "bg-success",
+                            "AnnulationVente" => "bg-danger",
+                            "RetraitPéremption" => "bg-warning text-dark",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td class="text-nowrap">@entry.DateHeure.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td class="fw-semibold">@entry.Utilisateur.Nom</td>
+                            <td><span class="badge bg-light text-dark border">@entry.Utilisateur.Role</span></td>
+                            <td><span class="badge @badgeClass">@entry.TypeAction</span></td>
+                            <td>@entry.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

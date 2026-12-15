@@ -1,0 +1,128 @@
+﻿@page
+@model PharmaGestion.web.Pages.Produits.IndexModel
+@{
+    ViewData["Title"] = "Recherche Produits & Stock";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Recherche Rapide Produits & Stock</h2>
+        <span class="badge bg-primary">@Model.Resultats.Count produit(s)</span>
+    </div>
+
+    <form method="get" class="card card-body bg-light mb-4 shadow-sm">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Nom, Code-barres ou Référence</label>
+                <input type="text" name="Recherche" value="@Model.Recherche"
+                       class="form-control" placeholder="Ex: Doliprane, 3400935955838, DOL-1000..." autofocus />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Catégorie</label>
+                <select name="CategorieId" class="form-select">
+                    <option value="">-- Toutes les catégories --</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id" selected="@(Model.CategorieId == cat.Id)">@cat.Nom</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="UniquementDisponibles"
+                           value="true" id="chkDispo" @(Model.UniquementDisponibles ? "checked" : "") />
+                    <label class="form-check-label" for="chkDispo">En stock uniquement</label>
+                </div>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+                <a asp-page="/Produits/Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Resultats.Any())
+    {
+        <div class="alert alert-warning">Aucun produit trouvé pour ces critères.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Réf / Code-barres</th>
+                        <th>Produit</th>
+                        <th>Catégorie</th>
+                        <th>Prix Vente</th>
+                        <th>Stock Vendable (FEFO)</th>
+                        <th>Prochaine Expiration</th>
+                        <th>Détail des Lots</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Resultats)
+                    {
+                        var p = item.Produit;
+                        bool stockBas = item.StockDisponible <= p.SeuilAlerte;
+
+                        <tr>
+                            <td>
+                                <strong>@p.Reference</strong><br />
+                                <small class="text-muted">@p.CodeBarres</small>
+                            </td>
+                            <td class="fw-semibold">@p.Nom</td>
+                            <td>@(p.Categorie?.Nom ?? "Sans catégorie")</td>
+                            <td>@p.PrixVente.ToString("0.00") DH</td>
+                            <td>
+                                @if (item.StockDisponible == 0)
+                                {
+                                    <span class="badge bg-danger">Rupture (0)</span>
+                                }
+                                else if (stockBas)
+                                {
+                                    <span class="badge bg-warning text-dark">@item.StockDisponible (Seuil: @p.SeuilAlerte)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">@item.StockDisponible unités</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.ProchaineExpiration.HasValue)
+                                {
+                                    var jours = (item.ProchaineExpiration.Value - DateTime.Today).Days;
+                                    <span class="@(jours <= 30 ? "text-danger fw-bold" : "")">
+                                        @item.ProchaineExpiration.Value.ToString("dd/MM/yyyy")
+                                        (@jours j)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <ul class="list-unstyled mb-0 small">
+                                    @foreach (var lot in item.LotsTriesFefo)
+                                    {
+                                        <li>
+                                            <code>@lot.NumeroLot</code> : <strong>@lot.Quantite</strong> u.
+                                            (exp. @lot.DateExpiration.ToString("dd/MM/yyyy"))
+                                            <span class="badge @(lot.Statut == "EnStock" ? "bg-secondary" : "bg-danger")">
+                                                @lot.Statut
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

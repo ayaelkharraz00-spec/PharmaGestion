@@ -1,0 +1,173 @@
+﻿@page
+@model PharmaGestion.web.Pages.Alertes.IndexModel
+@{
+    ViewData["Title"] = "Alertes Stock & Péremption";
+    int totalAlertes = Model.AlertesStockBas.Count + Model.LotsPerimes.Count + Model.LotsProchePeremption.Count;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Alertes Stock Bas & Péremption</h2>
+        <span class="badge bg-danger fs-6">@totalAlertes alerte(s) active(s)</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MessageSucces))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.MessageSucces
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form method="get" class="card card-body bg-light mb-4 shadow-sm">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Horizon d'alerte péremption (jours)</label>
+                <select name="JoursHorizon" class="form-select" onchange="this.form.submit()">
+                    <option value="15" selected="@(Model.JoursHorizon == 15)">15 jours</option>
+                    <option value="30" selected="@(Model.JoursHorizon == 30)">30 jours (Défaut)</option>
+                    <option value="60" selected="@(Model.JoursHorizon == 60)">60 jours</option>
+                    <option value="90" selected="@(Model.JoursHorizon == 90)">90 jours</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <!-- 1. LOTS DÉJÀ PÉRIMÉS -->
+    <div class="card border-danger mb-4 shadow-sm">
+        <div class="card-header bg-danger text-white fw-bold">
+            Lots Périmés à Retirer (@Model.LotsPerimes.Count)
+        </div>
+        <div class="card-body">
+            @if (!Model.LotsPerimes.Any())
+            {
+                <p class="text-muted mb-0">Aucun lot périmé en stock.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Numéro Lot</th>
+                            <th>Date Expiration</th>
+                            <th>Quantité</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lot in Model.LotsPerimes)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@lot.Produit.Nom</td>
+                                <td><code>@lot.NumeroLot</code></td>
+                                <td class="text-danger fw-bold">@lot.DateExpiration.ToString("dd/MM/yyyy")</td>
+                                <td>@lot.Quantite</td>
+                                <td><span class="badge bg-danger">@lot.Statut</span></td>
+                                <td>
+                                    <form method="post" asp-page-handler="RetirerLotPerime"
+                                          onsubmit="return confirm('Confirmer le retrait définitif du lot périmé @lot.NumeroLot ?');">
+                                        <input type="hidden" name="lotId" value="@lot.Id" />
+                                        <input type="hidden" name="JoursHorizon" value="@Model.JoursHorizon" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Retirer du stock</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <!-- 2. LOTS PROCHES DE LA PÉREMPTION -->
+    <div class="card border-warning mb-4 shadow-sm">
+        <div class="card-header bg-warning text-dark fw-bold">
+            Lots Proches de la Péremption — Sous @Model.JoursHorizon jours (@Model.LotsProchePeremption.Count)
+        </div>
+        <div class="card-body">
+            @if (!Model.LotsProchePeremption.Any())
+            {
+                <p class="text-muted mb-0">Aucun lot n'arrive à expiration dans les @Model.JoursHorizon prochains jours.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Numéro Lot</th>
+                            <th>Date Expiration</th>
+                            <th>Jours Restants</th>
+                            <th>Quantité Vendable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lot in Model.LotsProchePeremption)
+                        {
+                            int jours = (lot.DateExpiration - DateTime.Today).Days;
+                            <tr>
+                                <td class="fw-semibold">@lot.Produit.Nom</td>
+                                <td><code>@lot.NumeroLot</code></td>
+                                <td>@lot.DateExpiration.ToString("dd/MM/yyyy")</td>
+                                <td><span class="badge bg-warning text-dark">@jours jour(s)</span></td>
+                                <td>@lot.Quantite unités</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <!-- 3. ALERTES STOCK BAS / RUPTURE -->
+    <div class="card border-dark mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white fw-bold">
+            Produits en Stock Bas ou Rupture (@Model.AlertesStockBas.Count)
+        </div>
+        <div class="card-body">
+            @if (!Model.AlertesStockBas.Any())
+            {
+                <p class="text-muted mb-0">Tous les produits respectent leur seuil d'alerte.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Produit</th>
+                            <th>Catégorie</th>
+                            <th>Stock Vendable Actuel</th>
+                            <th>Seuil d'Alerte</th>
+                            <th>État</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.AlertesStockBas)
+                        {
+                            <tr>
+                                <td><code>@item.Produit.Reference</code></td>
+                                <td class="fw-semibold">@item.Produit.Nom</td>
+                                <td>@(item.Produit.Categorie?.Nom ?? "-")</td>
+                                <td class="fw-bold @(item.StockVendable == 0 ? "text-danger" : "text-warning")">@item.StockVendable</td>
+                                <td>@item.Produit.SeuilAlerte</td>
+                                <td>
+                                    @if (item.StockVendable == 0)
+                                    {
+                                        <span class="badge bg-danger">Rupture de stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Stock bas</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

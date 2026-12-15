@@ -1,0 +1,135 @@
+﻿@page
+@model PharmaGestion.web.Pages.Ventes.IndexModel
+@{
+    ViewData["Title"] = "Ventes au Comptoir (FEFO)";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Ventes au Comptoir & Gestion FEFO</h2>
+
+    @if (!string.IsNullOrEmpty(Model.MessageSucces))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.MessageSucces
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.MessageErreur))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.MessageErreur
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form method="post" asp-page-handler="CreerVente" class="card card-body bg-light mb-4 shadow-sm">
+        <h5 class="card-title mb-3">Nouvelle Vente Comptoir</h5>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Produit</label>
+                <select asp-for="ProduitId" class="form-select" required>
+                    @foreach (var p in Model.ProduitsDisponibles)
+                    {
+                        <option value="@p.Id">@p.Libelle</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Quantité</label>
+                <input asp-for="Quantite" type="number" min="1" class="form-control" required />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Paiement</label>
+                <select asp-for="ModePaiement" class="form-select">
+                    <option value="Espèces">Espèces</option>
+                    <option value="Carte Bancaire">Carte Bancaire</option>
+                    <option value="Chèque">Chèque</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Vendeur</label>
+                <select asp-for="UtilisateurId" class="form-select">
+                    @foreach (var u in Model.Utilisateurs)
+                    {
+                        <option value="@u.Id">@u.Nom (@u.Role)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-success px-4">Valider la Vente (FEFO)</button>
+            </div>
+        </div>
+    </form>
+
+    <h4 class="mb-3">Historique des Ventes Récentes</h4>
+    @if (!Model.VentesRecentes.Any())
+    {
+        <div class="alert alert-info">Aucune vente enregistrée pour le moment.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Date & Heure</th>
+                        <th>Vendeur</th>
+                        <th>Détail Produits & Lots (FEFO)</th>
+                        <th>Paiement</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.VentesRecentes)
+                    {
+                        <tr class="@(v.Statut == "Annulée" ? "table-secondary text-muted" : "")">
+                            <td><strong>#@v.Id</strong></td>
+                            <td>@v.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@v.Utilisateur.Nom</td>
+                            <td>
+                                <ul class="list-unstyled mb-0 small">
+                                    @foreach (var lv in v.LignesVente)
+                                    {
+                                        <li>
+                                            <strong>@lv.Quantite x</strong> @lv.Produit.Nom
+                                            (Lot: <code>@lv.Lot.NumeroLot</code>, exp. @lv.Lot.DateExpiration.ToString("dd/MM/yyyy"))
+                                        </li>
+                                    }
+                                </ul>
+                            </td>
+                            <td>@v.ModePaiement</td>
+                            <td class="fw-bold">@v.Total.ToString("0.00") DH</td>
+                            <td>
+                                <span class="badge @(v.Statut == "Validée" ? "bg-success" : "bg-danger")">
+                                    @v.Statut
+                                </span>
+                            </td>
+                            <td>
+                                @if (v.Statut == "Validée")
+                                {
+                                    <form method="post" asp-page-handler="AnnulerVente"
+                                          onsubmit="return confirm('Confirmer l\'annulation de la vente #@v.Id et le retour en stock ?');">
+                                        <input type="hidden" name="venteId" value="@v.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small">Annulée</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
