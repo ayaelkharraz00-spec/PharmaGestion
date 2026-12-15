@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using PharmaGestion.web.Data;
+
 namespace PharmaGestion.web
 {
     public class Program
@@ -9,7 +12,17 @@ namespace PharmaGestion.web
             // Add services to the container.
             builder.Services.AddRazorPages();
 
+            builder.Services.AddDbContext<PharmaDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
             var app = builder.Build();
+
+            // Initialisation des données de démonstration
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<PharmaDbContext>();
+                DbInitializer.Seed(db);
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
