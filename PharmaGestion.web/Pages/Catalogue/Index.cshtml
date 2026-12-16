@@ -1,0 +1,41 @@
+﻿@page
+@model PharmaGestion.web.Pages.Catalogue.IndexModel
+@{
+    ViewData["Title"] = "Catalogue";
+}
+
+<h2>Catalogue des produits</h2>
+
+<a class="btn btn-primary mb-3" asp-page="Ajouter">+ Ajouter un produit</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Référence</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>État</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Produits)
+        {
+            <tr>
+                <td>@p.Reference</td>
+                <td>@p.Nom</td>
+                <td>@p.Categorie?.Nom</td>
+                <td>@p.PrixVente.ToString("0.00") DH</td>
+                <td>@(p.Actif ? "Actif" : "Désactivé")</td>
+                <td>
+                    <form method="post" asp-page-handler="Basculer" asp-route-id="@p.Id">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @(p.Actif ? "Désactiver" : "Réactiver")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
