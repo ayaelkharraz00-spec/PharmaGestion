@@ -1,0 +1,47 @@
+﻿@page
+@model PharmaGestion.web.Pages.Catalogue.CategoriesModel
+@{
+    ViewData["Title"] = "Catégories";
+}
+
+<h2>Catégories</h2>
+
+<form method="post" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="Input.Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Nom</label>
+        <input asp-for="Input.Nom" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <input asp-for="Input.Description" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-secondary" asp-page="Categories">Annuler</a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.Liste)
+        {
+            <tr>
+                <td>@c.Nom</td>
+                <td>@c.Description</td>
+                <td>
+                    <a class="btn btn-sm btn-primary" asp-page="Categories" asp-route-id="@c.Id">Modifier</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
