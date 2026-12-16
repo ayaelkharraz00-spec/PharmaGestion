@@ -1,0 +1,37 @@
+﻿@page
+@model PharmaGestion.web.Pages.Stock.MouvementsModel
+
+<h2>Mouvements de stock</h2>
+
+<form method="post" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Lot</label>
+    <select asp-for="Input.LotId" asp-items="Model.Lots" class="form-select mb-2">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <label>Type</label>
+    <select asp-for="Input.Type" class="form-select mb-2">
+        <option>Entrée</option>
+        <option>Sortie</option>
+        <option>Ajustement</option>
+    </select>
+    <label>Quantité (ajustement : quantité réelle comptée)</label>
+    <input asp-for="Input.Quantite" class="form-control mb-2" />
+    <label>Motif</label>
+    <input asp-for="Input.Motif" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+</form>
+
+<table class="table">
+    <tr><th>Date</th><th>Lot</th><th>Type</th><th>Qté</th><th>Motif</th></tr>
+    @foreach (var m in Model.Liste)
+    {
+        <tr>
+            <td>@m.Date.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@Model.NomsLots.GetValueOrDefault(m.LotId)</td>
+            <td>@m.Type</td>
+            <td>@m.Quantite</td>
+            <td>@m.Motif</td>
+        </tr>
+    }
+</table>

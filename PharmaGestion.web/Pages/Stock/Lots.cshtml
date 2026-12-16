@@ -1,0 +1,33 @@
+﻿@page
+@model PharmaGestion.web.Pages.Stock.LotsModel
+
+<h2>Lots</h2>
+
+<form method="post" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Produit</label>
+    <select asp-for="Input.ProduitId" asp-items="Model.Produits" class="form-select mb-2">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <label>Numéro de lot</label>
+    <input asp-for="Input.NumeroLot" class="form-control mb-2" />
+    <label>Date d'expiration</label>
+    <input asp-for="Input.DateExpiration" type="date" class="form-control mb-2" />
+    <label>Quantité</label>
+    <input asp-for="Input.Quantite" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Ajouter le lot</button>
+</form>
+
+<table class="table">
+    <tr><th>Produit</th><th>Lot</th><th>Expiration</th><th>Qté</th><th>Statut</th></tr>
+    @foreach (var l in Model.Liste)
+    {
+        <tr>
+            <td>@l.Produit?.Nom</td>
+            <td>@l.NumeroLot</td>
+            <td>@l.DateExpiration.ToString("dd/MM/yyyy")</td>
+            <td>@l.Quantite</td>
+            <td>@l.Statut</td>
+        </tr>
+    }
+</table>
