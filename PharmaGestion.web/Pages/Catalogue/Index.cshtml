@@ -29,6 +29,7 @@
                 <td>@p.PrixVente.ToString("0.00") DH</td>
                 <td>@(p.Actif ? "Actif" : "Désactivé")</td>
                 <td>
+                    <a class="btn btn-sm btn-primary mb-1" asp-page="Modifier" asp-route-id="@p.Id">Modifier</a>
                     <form method="post" asp-page-handler="Basculer" asp-route-id="@p.Id">
                         <button type="submit" class="btn btn-sm btn-outline-secondary">
                             @(p.Actif ? "Désactiver" : "Réactiver")

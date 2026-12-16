@@ -1,0 +1,46 @@
+﻿@page "{id:int}"
+@model PharmaGestion.web.Pages.Catalogue.ModifierModel
+@{
+    ViewData["Title"] = "Modifier un produit";
+}
+
+<h2>Modifier un produit</h2>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Nom</label>
+        <input asp-for="Input.Nom" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Code-barres</label>
+        <input asp-for="Input.CodeBarres" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Référence</label>
+        <input asp-for="Input.Reference" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Prix de vente (DH)</label>
+        <input asp-for="Input.PrixVente" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Seuil d'alerte</label>
+        <input asp-for="Input.SeuilAlerte" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Catégorie</label>
+        <select asp-for="Input.CategorieId" asp-items="Model.Categories" class="form-select">
+            <option value="">-- Aucune --</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-secondary" asp-page="Index">Annuler</a>
+</form>
