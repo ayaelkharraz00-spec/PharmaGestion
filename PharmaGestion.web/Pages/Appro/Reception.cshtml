@@ -1,0 +1,24 @@
+﻿@page
+@model PharmaGestion.web.Pages.Appro.ReceptionModel
+
+<h2>Réception des commandes</h2>
+
+@if (Model.Message != null)
+{
+    <div class="alert alert-info">@Model.Message</div>
+}
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Commande</label>
+    <select asp-for="Input.LigneId" asp-items="Model.Lignes" class="form-select mb-2">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <label>Numéro de lot</label>
+    <input asp-for="Input.NumeroLot" class="form-control mb-2" />
+    <label>Date d'expiration</label>
+    <input asp-for="Input.DateExpiration" type="date" class="form-control mb-2" />
+    <label>Quantité reçue</label>
+    <input asp-for="Input.Quantite" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Réceptionner</button>
+</form>

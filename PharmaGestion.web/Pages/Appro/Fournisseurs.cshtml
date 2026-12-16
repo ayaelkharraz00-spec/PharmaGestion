@@ -1,0 +1,33 @@
+﻿@page
+@model PharmaGestion.web.Pages.Appro.FournisseursModel
+
+<h2>Fournisseurs</h2>
+
+<form method="post" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="Input.Id" />
+    <label>Nom</label>
+    <input asp-for="Input.Nom" class="form-control mb-2" />
+    <label>Téléphone</label>
+    <input asp-for="Input.Telephone" class="form-control mb-2" />
+    <label>Courriel</label>
+    <input asp-for="Input.Courriel" class="form-control mb-2" />
+    <label>Adresse</label>
+    <input asp-for="Input.Adresse" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-secondary" asp-page="Fournisseurs">Annuler</a>
+</form>
+
+<table class="table">
+    <tr><th>Nom</th><th>Téléphone</th><th>Courriel</th><th>Adresse</th><th>Action</th></tr>
+    @foreach (var f in Model.Liste)
+    {
+        <tr>
+            <td>@f.Nom</td>
+            <td>@f.Telephone</td>
+            <td>@f.Courriel</td>
+            <td>@f.Adresse</td>
+            <td><a class="btn btn-sm btn-primary" asp-page="Fournisseurs" asp-route-id="@f.Id">Modifier</a></td>
+        </tr>
+    }
+</table>

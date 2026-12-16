@@ -1,0 +1,36 @@
+﻿@page
+@model PharmaGestion.web.Pages.Appro.CommandesModel
+
+<h2>Commandes fournisseurs</h2>
+
+<form method="post" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Fournisseur</label>
+    <select asp-for="Input.FournisseurId" asp-items="Model.Fournisseurs" class="form-select mb-2">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <label>Produit</label>
+    <select asp-for="Input.ProduitId" asp-items="Model.Produits" class="form-select mb-2">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <label>Quantité</label>
+    <input asp-for="Input.Quantite" class="form-control mb-2" />
+    <label>Prix d'achat (DH)</label>
+    <input asp-for="Input.PrixAchat" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Commander</button>
+</form>
+
+<table class="table">
+    <tr><th>Date</th><th>Fournisseur</th><th>Produit</th><th>Commandé</th><th>Reçu</th><th>Statut</th></tr>
+    @foreach (var l in Model.Liste)
+    {
+        <tr>
+            <td>@l.Date.ToString("dd/MM/yyyy")</td>
+            <td>@l.Fournisseur</td>
+            <td>@l.Produit</td>
+            <td>@l.Commandee</td>
+            <td>@l.Recue</td>
+            <td>@l.Statut</td>
+        </tr>
+    }
+</table>
